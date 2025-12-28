@@ -1,0 +1,884 @@
+{
+  "name": "Job Extraction",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "aba3225c-3e8e-4738-8d7e-56f55ef2b964",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://nttdata.eightfold.ai/api/pcsx/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "domain",
+              "value": "nttdata.com"
+            },
+            {
+              "name": "query"
+            },
+            {
+              "name": "location"
+            },
+            {
+              "name": "sort_by",
+              "value": "hot"
+            },
+            {
+              "name": "start",
+              "value": "0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "12740d67-4a35-4112-bb17-34caf85d5cff",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// First (and only) input item from HTTP Request 1\nconst item = items[0];\nconst count = item.json.data.count || 0;  // total jobs\nconst pageSize = 10;                      // we know API returns 10 per page\nconst pageCount = Math.ceil(count / pageSize);\n\nconst output = [];\n\nfor (let i = 0; i < pageCount; i++) {\n  output.push({\n    json: {\n      start: i * pageSize,   // 0, 10, 20, ...\n    },\n  });\n}\n\nreturn output;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "2fed1b3d-6647-452d-81d6-b04575925e89",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "url": "https://nttdata.eightfold.ai/api/pcsx/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "domain",
+              "value": "nttdata.com"
+            },
+            {
+              "name": "query"
+            },
+            {
+              "name": "location"
+            },
+            {
+              "name": "sort_by",
+              "value": "hot"
+            },
+            {
+              "name": "start",
+              "value": "={{$json[\"start\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        624,
+        0
+      ],
+      "id": "27dbf118-8c3d-4a48-b833-5bd50b1c9f4e",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data.positions",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        832,
+        0
+      ],
+      "id": "978c11b6-da5d-4327-9559-da9b93ccde24",
+      "name": "Split Jobs"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "db24593c-29d2-4863-9aae-f7ac793dfc50",
+              "name": "portal_name",
+              "value": "=NTT DATA\n\n",
+              "type": "string"
+            },
+            {
+              "id": "5f8ae1b3-acc9-44b2-8408-f19accd1e0eb",
+              "name": "portal_domain",
+              "value": "=nttdata.com\n",
+              "type": "string"
+            },
+            {
+              "id": "6211861a-4480-4c85-ab8a-1789ca06a326",
+              "name": "user",
+              "value": "Shiva Dongari",
+              "type": "string"
+            },
+            {
+              "id": "6bc408d6-c3c6-49e6-ad37-755d1725f7ce",
+              "name": "job_id",
+              "value": "={{ $json[\"id\"] }}\n",
+              "type": "string"
+            },
+            {
+              "id": "600a456a-5b35-4414-895b-935f9cad48cb",
+              "name": "display_job_id",
+              "value": "={{ $json[\"displayJobId\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "0772552a-2f97-4163-9e9d-83bc88d246c6",
+              "name": "job_title",
+              "value": "={{ $json.name }}\n",
+              "type": "string"
+            },
+            {
+              "id": "bbb8e85c-73fc-46ed-86ad-e8608080da0d",
+              "name": "job_url",
+              "value": "={{ $json.positionUrl }}\n\n",
+              "type": "string"
+            },
+            {
+              "id": "3649b4ea-edb5-4501-b92b-c9ce653c07e5",
+              "name": "postedTs_raw",
+              "value": "={{ Number($json[\"postedTs\"] || 0) }}\n",
+              "type": "number"
+            },
+            {
+              "id": "b21ba9bb-9ab2-41ca-b251-95ab52cb8359",
+              "name": "creationTs_raw",
+              "value": "={{ Number($json[\"creationTs\"] || 0) }}\n",
+              "type": "number"
+            },
+            {
+              "id": "bd6ba6c6-6cbb-42a7-b908-2987ccb8b0c7",
+              "name": "posted_date",
+              "value": "={{\n  $json[\"postedTs\"]\n    ? new Date($json[\"postedTs\"] * 1000).toISOString().slice(0, 10)\n    : \"\"\n}}\n",
+              "type": "string"
+            },
+            {
+              "id": "1af1e703-d863-4af0-87c2-f01958f13853",
+              "name": "creation_date",
+              "value": "={{\n  $json[\"creationTs\"]\n    ? new Date($json[\"creationTs\"] * 1000).toISOString().slice(0, 10)\n    : \"\"\n}}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        0
+      ],
+      "id": "843868bd-645f-42a9-9a62-44865b8c817d",
+      "name": "Set Job Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "397a9dd6-6565-4872-8f65-1f90d8b1e82a",
+              "leftValue": "={{ $json.age_hours }}\n",
+              "rightValue": "={{24}}\n\n",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            },
+            {
+              "id": "f41df4e5-b927-46c3-8496-28989f85990a",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1008,
+        400
+      ],
+      "id": "51cbbc28-4288-4241-ae36-84a0875c41ef",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f6e2d0fc-3b48-448d-b3ec-449973f3f82d",
+              "name": "posted_at_utc",
+              "value": "={{\n  (() => {\n    const t = Number(String($json.postedTs_raw ?? '').trim());\n    if (!t) return null;\n    const ms = t > 1e12 ? t : t * 1000;   // handles ms vs seconds\n    return new Date(ms).toISOString();\n  })()\n}}\n",
+              "type": "string"
+            },
+            {
+              "id": "e7a2e7ca-dc16-4bb0-a3b6-095b83425d71",
+              "name": "posted_at_chicago",
+              "value": "={{\n  (() => {\n    const t = Number(String($json.postedTs_raw ?? '').trim());\n    if (!t) return null;\n    const ms = t > 1e12 ? t : t * 1000;\n    return new Date(ms).toLocaleString('en-US', {\n      timeZone: 'America/Chicago',\n      year:'numeric', month:'2-digit', day:'2-digit',\n      hour:'2-digit', minute:'2-digit', second:'2-digit',\n      hour12:true\n    });\n  })()\n}}\n",
+              "type": "string"
+            },
+            {
+              "id": "ce7dfd18-615e-4359-875d-2b41469ff052",
+              "name": "age_hours",
+              "value": "={{\n  (() => {\n    const t = Number(String($json.postedTs_raw ?? '').trim());\n    if (!t) return null;\n    const sec = t > 1e12 ? Math.floor(t / 1000) : t;\n    return (Date.now()/1000 - sec) / 3600;\n  })()\n}}\n",
+              "type": "string"
+            },
+            {
+              "id": "bbd3f671-8a4c-4057-b959-89dd7aa38c21",
+              "name": "job_key",
+              "value": "={{\n  String($json.portal_domain ?? '')\n    .trim()\n    .replace(/[\\r\\n\\t]+/g, '') +\n  '_' +\n  String($json.job_id ?? $json.display_job_id ?? $json.job_url ?? '')\n    .trim()\n    .replace(/[\\r\\n\\t]+/g, '')\n}}\n\n",
+              "type": "string"
+            },
+            {
+              "id": "2ae4be7a-0f72-40c8-9296-830c0a60fb17",
+              "name": "updated_at_chicago",
+              "value": "={{ new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' }) }}\n",
+              "type": "string"
+            },
+            {
+              "id": "9a237a3f-1c26-472f-bf91-8750ba8eaa1f",
+              "name": "portal_name",
+              "value": "={{ String($json.portal_name ?? '').trim() }}\n",
+              "type": "string"
+            },
+            {
+              "id": "bd66a1a4-fedc-478c-8efd-e60dce6a00a8",
+              "name": "portal_domain",
+              "value": "={{ String($json.portal_domain ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "ac96d373-25d2-4dfd-8ccd-12f0c15efed6",
+              "name": "job_title",
+              "value": "={{ String($json.job_title ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "310b3fae-7344-4e1c-8e09-75b4b5048fff",
+              "name": "job_url",
+              "value": "={{ \"https://us.nttdata.com\" + String($json.job_url ?? '').trim() }}\n",
+              "type": "string"
+            },
+            {
+              "id": "f9699394-7909-49c2-a5c7-ea1f9165ffbc",
+              "name": "last_seen_chicago",
+              "value": "={{ new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' }) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "f6c19d62-dce1-4906-81cf-816386178aea",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1hz-vH-nn3S7jMHG7ex55sv8YipzXa0z_4A6HGKIfcfA",
+          "mode": "list",
+          "cachedResultName": "Jobs_Master",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hz-vH-nn3S7jMHG7ex55sv8YipzXa0z_4A6HGKIfcfA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 649690888,
+          "mode": "list",
+          "cachedResultName": "Jobs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hz-vH-nn3S7jMHG7ex55sv8YipzXa0z_4A6HGKIfcfA/edit#gid=649690888"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "job_key"
+          ],
+          "schema": [
+            {
+              "id": "portal_name",
+              "displayName": "portal_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "portal_domain",
+              "displayName": "portal_domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "user",
+              "displayName": "user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "display_job_id",
+              "displayName": "display_job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_title",
+              "displayName": "job_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_url",
+              "displayName": "job_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "postedTs_raw",
+              "displayName": "postedTs_raw",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "creationTs_raw",
+              "displayName": "creationTs_raw",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "posted_date",
+              "displayName": "posted_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "creation_date",
+              "displayName": "creation_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "posted_at_utc",
+              "displayName": "posted_at_utc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "posted_at_chicago",
+              "displayName": "posted_at_chicago",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "age_hours",
+              "displayName": "age_hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at_chicago",
+              "displayName": "updated_at_chicago",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_key",
+              "displayName": "job_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1488,
+        0
+      ],
+      "id": "2cd0a445-d79f-4144-8f7c-008f7389b0c6",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "yzRBRN3pT9ofGvyp",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "clear",
+        "documentId": {
+          "__rl": true,
+          "value": "1hz-vH-nn3S7jMHG7ex55sv8YipzXa0z_4A6HGKIfcfA",
+          "mode": "list",
+          "cachedResultName": "Jobs_Master",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hz-vH-nn3S7jMHG7ex55sv8YipzXa0z_4A6HGKIfcfA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 646809713,
+          "mode": "list",
+          "cachedResultName": "Jobs_Last24h",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hz-vH-nn3S7jMHG7ex55sv8YipzXa0z_4A6HGKIfcfA/edit#gid=646809713"
+        },
+        "clear": "specificRange",
+        "range": "A2:ZZ"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1216,
+        224
+      ],
+      "id": "ffd60b38-26ac-462d-8f38-cf90de519163",
+      "name": "Clear sheet",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "yzRBRN3pT9ofGvyp",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hz-vH-nn3S7jMHG7ex55sv8YipzXa0z_4A6HGKIfcfA",
+          "mode": "list",
+          "cachedResultName": "Jobs_Master",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hz-vH-nn3S7jMHG7ex55sv8YipzXa0z_4A6HGKIfcfA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 646809713,
+          "mode": "list",
+          "cachedResultName": "Jobs_Last24h",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hz-vH-nn3S7jMHG7ex55sv8YipzXa0z_4A6HGKIfcfA/edit#gid=646809713"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "portal_name",
+              "displayName": "portal_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "portal_domain",
+              "displayName": "portal_domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "user",
+              "displayName": "user",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_id",
+              "displayName": "job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "display_job_id",
+              "displayName": "display_job_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_title",
+              "displayName": "job_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_url",
+              "displayName": "job_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "postedTs_raw",
+              "displayName": "postedTs_raw",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "creationTs_raw",
+              "displayName": "creationTs_raw",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "posted_date",
+              "displayName": "posted_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "creation_date",
+              "displayName": "creation_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "posted_at_utc",
+              "displayName": "posted_at_utc",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "posted_at_chicago",
+              "displayName": "posted_at_chicago",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "age_hours",
+              "displayName": "age_hours",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updated_at_chicago",
+              "displayName": "updated_at_chicago",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_key",
+              "displayName": "job_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1600,
+        368
+      ],
+      "id": "151be9b2-12cc-40ee-a3d4-b926dcb2cceb",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "yzRBRN3pT9ofGvyp",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "useDataOfInput": 2
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1408,
+        368
+      ],
+      "id": "47331b17-5d67-4258-a6a6-4d673d50ac71",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Split Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Jobs": {
+      "main": [
+        [
+          {
+            "node": "Set Job Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Job Fields": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Clear sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear sheet": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f7ae7bf2-d97b-4dac-8719-e164dda10e33",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "648cc09c85009df60e1f511f21b4bae0ad4bc832ab91fb3f477fd2ed10e77a40"
+  },
+  "id": "BzmMN0J9dJ8ZbTjd",
+  "tags": []
+}
