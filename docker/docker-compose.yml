@@ -1,0 +1,35 @@
+services:
+  n8n:
+    image: n8nio/n8n:2.1.3
+    container_name: n8n-main
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=America/Chicago
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_RUNNERS_MODE=external
+      - N8N_RUNNERS_BROKER_LISTEN_ADDRESS=0.0.0.0
+      - N8N_RUNNERS_AUTH_TOKEN=${N8N_RUNNERS_AUTH_TOKEN:?Set it in docker/.env}
+      - N8N_NATIVE_PYTHON_RUNNER=true
+    restart: unless-stopped
+
+  task-runners:
+    image: n8nio/runners:2.1.3
+    container_name: n8n-runners
+    depends_on:
+      - n8n
+    environment:
+      - N8N_RUNNERS_TASK_BROKER_URI=http://n8n-main:5679
+      - N8N_RUNNERS_AUTH_TOKEN=${N8N_RUNNERS_AUTH_TOKEN:?Set it in docker/.env}
+    volumes:
+      - ./n8n-task-runners.json:/etc/n8n-task-runners.json:ro
+    restart: unless-stopped
+
+volumes:
+  n8n_data:

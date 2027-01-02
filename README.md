@@ -27,6 +27,16 @@ flowchart LR
 
 ## Set it up
 
+Use any n8n instance, or start the one this project ran on. It's in `docker/`, with n8n in one container and the code runners in another:
+
+```bash
+cd docker
+cp .env.example .env    # then set N8N_RUNNERS_AUTH_TOKEN to a long random value
+docker compose up -d
+```
+
+Open http://localhost:5678, then:
+
 1. In n8n, choose **Import from File** and select `workflows/nttdata_job_scrape.json`.
 2. Connect your own Google Sheets credential.
 3. Point the three Google Sheets steps at your own spreadsheet, with tabs named `Jobs` and `Jobs_Last24h`.
