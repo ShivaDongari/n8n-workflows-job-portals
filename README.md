@@ -2,6 +2,8 @@
 
 An n8n workflow that collects NTT DATA job postings, cleans them up and keeps a Google Sheet current without duplicates.
 
+**Status: finished.** It does what it was built for, one careers site into one sheet, and is no longer being developed. The code stays here as a reference.
+
 ## How it works
 
 1. Calls the careers site's job search endpoint and reads the total number of jobs.
@@ -13,6 +15,16 @@ An n8n workflow that collects NTT DATA job postings, cleans them up and keeps a 
 
 It is a small ETL pipeline: extract from a paginated API, transform and deduplicate, then load with an upsert and a snapshot table.
 
+```mermaid
+flowchart LR
+    A[Get total job count] --> B[Work out the pages]
+    B --> C[Fetch every page]
+    C --> D[One row per job,<br/>add job_key]
+    D --> E[(Jobs tab<br/>add or update)]
+    D --> F{Posted in the<br/>last 24 hours?}
+    F -->|yes| G[(Jobs_Last24h tab<br/>clear and refill)]
+```
+
 ## Set it up
 
 1. In n8n, choose **Import from File** and select `workflows/nttdata_job_scrape.json`.
@@ -21,5 +33,12 @@ It is a small ETL pipeline: extract from a paginated API, transform and deduplic
 4. Run it once and check both tabs.
 
 The workflow starts manually. Add a Schedule Trigger to run it automatically.
+
+## Known limits
+
+- It reads one careers site. Another site needs its own request and field mapping.
+- If no jobs were posted in the last 24 hours, the `Jobs_Last24h` tab isn't cleared and keeps the rows from the last run.
+- There are no retries or alerts. If a page request fails, the run stops.
+- The careers site can change its search endpoint at any time, which would break the workflow.
 
 More detail is in the [setup guide](docs/setup.md) and the [backup process](docs/backup_process.md). No credentials are stored in this repo.
