@@ -27,7 +27,7 @@ flowchart LR
 
 ## Set it up
 
-Use any n8n instance, or start the one this project ran on. It's in `docker/`, with n8n in one container and the code runners in another:
+Use any n8n instance, or start a local one from `docker/`. It runs n8n in one container and the code runners in another:
 
 ```bash
 cd docker
