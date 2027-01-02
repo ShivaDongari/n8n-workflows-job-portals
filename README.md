@@ -2,7 +2,7 @@
 
 An n8n workflow that collects NTT DATA job postings, cleans them up and keeps a Google Sheet current without duplicates.
 
-**Status: finished.** It does what it was built for, one careers site into one sheet, and is no longer being developed. The code stays here as a reference.
+**Status: closed.** The pipeline works end to end for one careers site, and it is no longer being developed. The code stays here as a reference.
 
 ## How it works
 
@@ -41,4 +41,6 @@ The workflow starts manually. Add a Schedule Trigger to run it automatically.
 - There are no retries or alerts. If a page request fails, the run stops.
 - The careers site can change its search endpoint at any time, which would break the workflow.
 
-More detail is in the [setup guide](docs/setup.md) and the [backup process](docs/backup_process.md). No credentials are stored in this repo.
+## More detail
+
+See the [setup guide](docs/setup.md) and the [backup process](docs/backup_process.md). No credentials are stored in this repo.
