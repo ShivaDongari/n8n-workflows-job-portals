@@ -2,7 +2,7 @@
 
 An n8n workflow that collects NTT DATA job postings, cleans them up and keeps a Google Sheet current without duplicates.
 
-**Status: closed.** The pipeline works end to end for one careers site, and it is no longer being developed. The code stays here as a reference.
+**Status: closed.** It covers one careers site, from the job search API to a Google Sheet, and is no longer being developed. The code stays here as a reference.
 
 ## How it works
 
